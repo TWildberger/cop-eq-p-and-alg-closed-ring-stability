@@ -107,7 +107,9 @@ theorem undelimit_delimit (l rest : List Bool) :
 theorem length_delimit (l : List Bool) : (delimit l).length = 2 * l.length + 1 := by
   induction l with
   | nil => rfl
-  | cons b l ih => simp [delimit, ih]; omega
+  | cons b l ih =>
+    show (delimit l).length + 2 = 2 * (l.length + 1) + 1
+    rw [ih, Nat.mul_add, Nat.mul_one, Nat.add_right_comm]
 
 /-- Parse a sequence of self-delimiting blocks, using `fuel` to bound the number of blocks. -/
 def undelimitBlocksAux : ℕ → List Bool → Option (List (List Bool))
@@ -123,19 +125,41 @@ def undelimitBlocks (input : List Bool) : Option (List (List Bool)) :=
 theorem length_le_length_flatten_delimit (l : List (List Bool)) :
     l.length ≤ ((l.map delimit).flatten).length := by
   induction l with
-  | nil => simp
+  | nil => exact Nat.zero_le _
   | cons b t ih =>
-    simp only [List.map_cons, List.flatten_cons, List.length_append, List.length_cons,
-      length_delimit]
-    omega
+    rw [List.map_cons, List.flatten_cons, List.length_append, List.length_cons, length_delimit]
+    exact Nat.succ_le_of_lt (Nat.lt_of_le_of_lt ih (Nat.lt_add_of_pos_left (Nat.succ_pos _)))
 
-private theorem undelimitBlocksAux_flatten_delimit (l : List (List Bool)) (fuel : ℕ)
+theorem undelimitBlocksAux_flatten_delimit (l : List (List Bool)) (fuel : ℕ)
     (hfuel : l.length ≤ fuel) : undelimitBlocksAux fuel ((l.map delimit).flatten) = some l := by
   induction l generalizing fuel with
-  | nil => cases fuel <;> rfl
+  | nil =>
+    cases fuel with
+    | zero => rfl
+    | succ f => rfl
   | cons b t ih =>
-    rw [List.length_cons] at hfuel
-    cases fuel <;> cases b <;> grind [delimit, undelimitBlocksAux, undelimit_delimit]
+    cases fuel with
+    | zero => exact False.elim (Nat.not_succ_le_zero _ hfuel)
+    | succ f =>
+      have hf : t.length ≤ f := Nat.le_of_succ_le_succ hfuel
+      cases b with
+      | nil =>
+        show (some ([], (t.map delimit).flatten)).bind
+          (fun p => (undelimitBlocksAux f p.2).map (p.1 :: ·)) = some ([] :: t)
+        change (undelimitBlocksAux f ((t.map delimit).flatten)).map ([] :: ·) = some ([] :: t)
+        rw [ih f hf]
+        rfl
+      | cons hd tl =>
+        have hund : undelimit (delimit (hd :: tl) ++ (t.map delimit).flatten) =
+            some (hd :: tl, (t.map delimit).flatten) :=
+          undelimit_delimit (hd :: tl) ((t.map delimit).flatten)
+        show (undelimit ((List.map delimit ((hd :: tl) :: t)).flatten)).bind
+          (fun p => (undelimitBlocksAux f p.2).map (p.1 :: ·)) = some ((hd :: tl) :: t)
+        rw [List.map_cons, List.flatten_cons, hund]
+        change (undelimitBlocksAux f ((t.map delimit).flatten)).map ((hd :: tl) :: ·) =
+          some ((hd :: tl) :: t)
+        rw [ih f hf]
+        rfl
 
 theorem undelimitBlocks_flatten_delimit (l : List (List Bool)) :
     undelimitBlocks ((l.map delimit).flatten) = some l :=

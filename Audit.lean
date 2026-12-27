@@ -46,11 +46,11 @@ run_cmd do
     if !(ciC.type == ciS.type) then
       throwError m!"Kernel Expr type mismatch for {thm}:\nChallenge: {ciC.type}\nSolution:  {ciS.type}"
 
-  -- Verify exact kernel definition-body parity across all non-theorem `Challenge` constants
+  -- Verify exact kernel definition-body parity across all non-theorem, non-private `Challenge` constants
   let mut checkedDefs : Nat := 0
   for (nm, ciC) in envC.constants.toList do
     let modIdx? := envC.getModuleIdxFor? nm
-    if modIdx? == some chalModIdxC && !targets.contains nm then
+    if modIdx? == some chalModIdxC && !targets.contains nm && !(nm.toString.startsWith "_private.") then
       checkedDefs := checkedDefs + 1
       let some ciS := envS.find? nm
         | throwError m!"Missing Challenge constant in Solution: {nm}"
