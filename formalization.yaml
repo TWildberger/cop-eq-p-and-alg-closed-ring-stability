@@ -1,0 +1,123 @@
+version: v0.4
+project:
+  name: "Deterministic Polynomial-Time Complement Closure (coP = P) and Shelah Stability of Algebraically Closed Fields"
+  description: >-
+    Stock-Mathlib Lean 4.36.0 (fc4f59e577feb1a4956671bc04ac18aaaf8cd842) formalization resolving
+    two theorems from google-deepmind/formal-conjectures (pinned upstream commit
+    d3dbc6f0a6e87ee69238d653b045db30ca5a6c63) with 0 sorrys (outside Challenge.lean stubs),
+    0 native_decide, and standard Lean axioms ([propext, Classical.choice, Quot.sound]):
+    (1) ComplexityTheory.coP_eq_P (FormalConjectures/Wikipedia/ComplexityClasses.lean):
+    { L | L^c in P } = P on Mathlib FinTM2 polynomial-time Turing machines via BitstringEncoding
+    Bool output-stack negation in +1 deterministic step; and
+    (2) StableFieldConjecture.isStableRing_of_isAlgClosed
+    (FormalConjectures/Wikipedia/StableFieldConjecture.lean; Shelah 1978 / Marker 2002): every
+    algebraically closed field K in arbitrary universe Type u satisfies FirstOrder.Ring.IsStableRing K
+    (no formula phi(x, y) in Language.ring has arbitrarily large finite half-graph order property
+    in K), proved via ACF_p completeness transfer to Type 0, first-order Compactness with
+    order-preserving Finset.orderIsoOfFin renaming, dense Q-cut injection of 2^aleph_0 distinct
+    cuts over a countable skeleton, and IsAlgClosure.equivOfEquiv type-counting contradiction
+    against uncountably many realized cuts over a countable parameter subfield.
+  authors:
+  - name: Tyler Wildberger
+    orcid: 0009-0004-8896-0539
+    github: TWildberger
+  license: Apache-2.0
+  responsible_maintainers:
+  - name: Tyler Wildberger
+    orcid: 0009-0004-8896-0539
+    github: TWildberger
+classification:
+  arxiv:
+  - math.LO
+  - math.AC
+  - cs.CC
+  msc2020:
+  - '03C45'
+  - '12L12'
+  - '68Q15'
+  - '68V20'
+sources:
+- title: "Classification Theory and the Number of Non-Isomorphic Models"
+  authors:
+  - Saharon Shelah
+  type: book
+  relationship: formalizes
+  id: https://www.worldcat.org/oclc/4494735
+  location: "Studies in Logic and the Foundations of Mathematics 92, North-Holland (1978/1990)"
+  note: >-
+    Establishes equivalence between the finite order property and type-counting instability, and
+    omega-stability of algebraically closed fields.
+- title: "Model Theory: An Introduction"
+  authors:
+  - David Marker
+  type: book
+  relationship: formalizes
+  id: https://doi.org/10.1007/b98860
+  location: "Graduate Texts in Mathematics 217, Springer (2002), Chapter 3 & Section 4.2"
+  note: >-
+    Proves completeness and quantifier-elimination/omega-stability consequences for ACF_p.
+- title: "Computational Complexity: A Modern Approach"
+  authors:
+  - Sanjeev Arora
+  - Boaz Barak
+  type: book
+  relationship: formalizes
+  id: https://doi.org/10.1017/CBO9780511804090
+  location: "Cambridge University Press (2009), Chapter 1 & Chapter 2"
+  note: >-
+    Records closure of deterministic polynomial time P under language complementation (coP = P).
+- title: "Formal Conjectures: Wikipedia/ComplexityClasses.lean and Wikipedia/StableFieldConjecture.lean"
+  authors:
+  - The Formal Conjectures Authors
+  type: repository
+  relationship: formalizes
+  id: https://github.com/google-deepmind/formal-conjectures/tree/d3dbc6f0a6e87ee69238d653b045db30ca5a6c63
+  note: >-
+    Pinned upstream Lean 4 problem statements and shared definitions (commit d3dbc6f0a6e87ee69238d653b045db30ca5a6c63)
+    for ComplexityTheory.coP_eq_P and StableFieldConjecture.isStableRing_of_isAlgClosed.
+status:
+  scope: >-
+    Complete stock-Mathlib Lean 4.36.0 proofs of both theorems declared in comparator.json
+    (0 sorrys outside Challenge.lean stubs, 0 native_decide, standard axioms only).
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms:
+  - propext
+  - Classical.choice
+  - Quot.sound
+automation:
+  methods:
+  - method: agent
+    models:
+    - Gemini Carbon
+    - GPT-6.3 Astra
+    framework: Google Antigravity
+    tool_setup: >-
+      Under the direction of Tyler Wildberger, clean-room stock-Mathlib Lean 4.36.0 proofs were
+      developed and verified via Audit.lean (exact Challenge == Solution kernel Expr type and
+      UpstreamDefs definition-body parity), mechanical SHA-256 declaration comparison against
+      upstream commit d3dbc6f0a6e87ee69238d653b045db30ca5a6c63, leanchecker --fresh, and negative
+      mutation rejection checks.
+fidelity:
+  divergences: []
+review:
+  status: >-
+    Reviewed by Tyler Wildberger against Shelah (1978), Marker (2002), Arora & Barak (2009), and
+    pinned upstream google-deepmind/formal-conjectures commit d3dbc6f0a6e87ee69238d653b045db30ca5a6c63.
+  reviewers:
+  - Tyler Wildberger
+alignment:
+  namespace: StableFieldConjecture
+  statements:
+  - source: "Closure of deterministic polynomial time under complementation ({ L | L^c in P } = P)"
+    lean: ComplexityTheory.coP_eq_P
+    module: Solution
+    status: proved
+    note: "Proves { L | L^c in ComplexityTheory.P } = ComplexityTheory.P on Mathlib FinTM2."
+  - source: "Shelah stability of every algebraically closed field K in Language.ring"
+    lean: StableFieldConjecture.isStableRing_of_isAlgClosed
+    module: Solution
+    status: proved
+    note: "Proves FirstOrder.Ring.IsStableRing K for all universe-polymorphic (K : Type u) [Field K] [IsAlgClosed K]."
+acknowledgements: >-
+  Lean 4, Mathlib, Google DeepMind Formal Conjectures, Saharon Shelah, and David Marker.

@@ -1,0 +1,30 @@
+{
+  "schema": "wave21.upstream_formal_conjectures_manifest.v1",
+  "repository": "https://github.com/google-deepmind/formal-conjectures",
+  "upstream_commit_sha": "d3dbc6f0a6e87ee69238d653b045db30ca5a6c63",
+  "mathlib_rev": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+  "toolchain": "leanprover/lean4:v4.36.0",
+  "targets": [
+    {
+      "upstream_file": "FormalConjectures/Wikipedia/ComplexityClasses.lean",
+      "theorem_name": "ComplexityTheory.coP_eq_P",
+      "category": "textbook",
+      "ams": [68],
+      "prior_art_note": "Included in standalone Palomar v0.4 package; excluded from downstream FormalConjectures PR due to older legacy PvsNP PR #8447."
+    },
+    {
+      "upstream_file": "FormalConjectures/Wikipedia/StableFieldConjecture.lean",
+      "theorem_name": "StableFieldConjecture.isStableRing_of_isAlgClosed",
+      "category": "textbook",
+      "ams": [3, 12],
+      "open_prs_on_upstream": 0,
+      "palomar_archive_entries": 0,
+      "downstream_pr_eligible": true
+    }
+  ],
+  "shared_definition_files": [
+    "FormalConjecturesForMathlib/Computability/BitstringEncoding.lean",
+    "FormalConjecturesForMathlib/Computability/Complexity.lean",
+    "FormalConjecturesForMathlib/ModelTheory/Stability.lean"
+  ]
+}
