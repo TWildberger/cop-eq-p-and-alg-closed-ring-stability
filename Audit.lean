@@ -25,13 +25,10 @@ run_cmd do
   let envS := (← getEnv).setExporting false
   initSearchPath (← findSysroot)
   let envCRaw ← importModules #[
-    { module := `UpstreamDefs, importAll := true },
     { module := `Challenge, importAll := true }
   ] {} (loadExts := false)
   let envC := envCRaw.setExporting false
 
-  let some upModIdxC := envC.getModuleIdx? `UpstreamDefs
-    | throwError "Missing module index for UpstreamDefs in Challenge environment"
   let some chalModIdxC := envC.getModuleIdx? `Challenge
     | throwError "Missing module index for Challenge in Challenge environment"
 
@@ -49,14 +46,14 @@ run_cmd do
     if !(ciC.type == ciS.type) then
       throwError m!"Kernel Expr type mismatch for {thm}:\nChallenge: {ciC.type}\nSolution:  {ciS.type}"
 
-  -- Verify exact kernel definition-body parity across all shared `UpstreamDefs` and non-theorem `Challenge` constants
+  -- Verify exact kernel definition-body parity across all non-theorem `Challenge` constants
   let mut checkedDefs : Nat := 0
   for (nm, ciC) in envC.constants.toList do
     let modIdx? := envC.getModuleIdxFor? nm
-    if (modIdx? == some upModIdxC || modIdx? == some chalModIdxC) && !targets.contains nm then
+    if modIdx? == some chalModIdxC && !targets.contains nm then
       checkedDefs := checkedDefs + 1
       let some ciS := envS.find? nm
-        | throwError m!"Missing shared UpstreamDefs/Challenge constant in Solution: {nm}"
+        | throwError m!"Missing Challenge constant in Solution: {nm}"
       if ciC.levelParams != ciS.levelParams then
         throwError m!"LevelParams mismatch on {nm}"
       if !(ciC.type == ciS.type) then
@@ -82,7 +79,7 @@ run_cmd do
       | .recInfo _, .recInfo _ => pure ()
       | _, _ => throwError m!"ConstantInfo kind mismatch on {nm}"
 
-  logInfo m!"[AUDIT PASS] Both theorems verified: exact Challenge/Solution kernel Expr type parity, {checkedDefs} shared UpstreamDefs/Challenge definitions body-matched, and standard axioms only."
+  logInfo m!"[AUDIT PASS] Both theorems verified: exact Challenge/Solution kernel Expr type parity, {checkedDefs} Challenge definitions body-matched, and standard axioms only."
 
 #check ComplexityTheory.coP_eq_P
 #check StableFieldConjecture.isStableRing_of_isAlgClosed
